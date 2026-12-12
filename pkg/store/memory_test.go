@@ -1,7 +1,6 @@
 package store
 
 import (
-	"context"
 	"errors"
 	"fmt"
 	"sync"
@@ -77,7 +76,7 @@ func TestMemoryStore_SaveAuthorizationCode(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			store := NewMemoryStore()
-			ctx := context.Background()
+			ctx := t.Context()
 
 			err := store.SaveAuthorizationCode(ctx, tt.code)
 
@@ -164,7 +163,7 @@ func TestMemoryStore_GetAuthorizationCode(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			store := NewMemoryStore()
-			ctx := context.Background()
+			ctx := t.Context()
 
 			if tt.setupCode != nil {
 				if err := store.SaveAuthorizationCode(ctx, tt.setupCode); err != nil {
@@ -200,16 +199,14 @@ func TestMemoryStore_GetAuthorizationCode(t *testing.T) {
 
 func TestMemoryStore_ConcurrentAccess(t *testing.T) {
 	store := NewMemoryStore()
-	ctx := context.Background()
+	ctx := t.Context()
 
 	const numGoroutines = 100
 	var wg sync.WaitGroup
-	wg.Add(numGoroutines * 2)
 
 	// Concurrent writes
-	for i := range numGoroutines {
-		go func(index int) {
-			defer wg.Done()
+	for index := range numGoroutines {
+		wg.Go(func() {
 			code := &core.AuthorizationCode{
 				Code:        "concurrent_code_" + string(rune('A'+index)),
 				ClientID:    "client_" + string(rune('A'+index)),
@@ -221,16 +218,15 @@ func TestMemoryStore_ConcurrentAccess(t *testing.T) {
 			if err := store.SaveAuthorizationCode(ctx, code); err != nil {
 				t.Errorf("Failed to save code concurrently: %v", err)
 			}
-		}(i)
+		})
 	}
 
 	// Concurrent reads
-	for i := range numGoroutines {
-		go func(index int) {
-			defer wg.Done()
+	for index := range numGoroutines {
+		wg.Go(func() {
 			searchClient := "client_" + string(rune('A'+index))
 			_, _ = store.GetAuthorizationCode(ctx, searchClient)
-		}(i)
+		})
 	}
 
 	wg.Wait()
@@ -238,7 +234,7 @@ func TestMemoryStore_ConcurrentAccess(t *testing.T) {
 
 func TestMemoryStore_UpdateExistingCode(t *testing.T) {
 	store := NewMemoryStore()
-	ctx := context.Background()
+	ctx := t.Context()
 
 	// For the same client, saving a new authorization code should replace the old one
 	originalCode := &core.AuthorizationCode{
@@ -340,7 +336,7 @@ func TestMemoryStore_DeleteAuthorizationCode(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			store := NewMemoryStore()
-			ctx := context.Background()
+			ctx := t.Context()
 
 			if tt.setupCode != nil {
 				if err := store.SaveAuthorizationCode(ctx, tt.setupCode); err != nil {
@@ -367,16 +363,14 @@ func TestMemoryStore_DeleteAuthorizationCode(t *testing.T) {
 
 func TestMemoryStore_DeleteAuthorizationCode_Concurrent(t *testing.T) {
 	store := NewMemoryStore()
-	ctx := context.Background()
+	ctx := t.Context()
 
 	const numGoroutines = 50
 	var wg sync.WaitGroup
-	wg.Add(numGoroutines * 2)
 
 	// Concurrent writes
-	for i := range numGoroutines {
-		go func(index int) {
-			defer wg.Done()
+	for index := range numGoroutines {
+		wg.Go(func() {
 			code := &core.AuthorizationCode{
 				Code:        "delete_concurrent_code_" + string(rune('A'+index)),
 				ClientID:    "delete_client_" + string(rune('A'+index)),
@@ -386,16 +380,15 @@ func TestMemoryStore_DeleteAuthorizationCode_Concurrent(t *testing.T) {
 				CreatedAt:   time.Now().Unix(),
 			}
 			_ = store.SaveAuthorizationCode(ctx, code)
-		}(i)
+		})
 	}
 
 	// Concurrent deletes
-	for i := range numGoroutines {
-		go func(index int) {
-			defer wg.Done()
+	for index := range numGoroutines {
+		wg.Go(func() {
 			clientID := "delete_client_" + string(rune('A'+index))
 			_ = store.DeleteAuthorizationCode(ctx, clientID)
-		}(i)
+		})
 	}
 
 	wg.Wait()
@@ -448,7 +441,7 @@ func TestMemoryStore_GetClient(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			store := NewMemoryStore()
-			ctx := context.Background()
+			ctx := t.Context()
 
 			if tt.setupClient != nil {
 				if err := store.CreateClient(ctx, tt.setupClient); err != nil {
@@ -525,7 +518,7 @@ func TestMemoryStore_CreateClient(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			store := NewMemoryStore()
-			ctx := context.Background()
+			ctx := t.Context()
 
 			err := store.CreateClient(ctx, tt.client)
 
@@ -606,7 +599,7 @@ func TestMemoryStore_UpdateClient(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			store := NewMemoryStore()
-			ctx := context.Background()
+			ctx := t.Context()
 
 			if tt.setupClient != nil {
 				if err := store.CreateClient(ctx, tt.setupClient); err != nil {
@@ -680,7 +673,7 @@ func TestMemoryStore_DeleteClient(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			store := NewMemoryStore()
-			ctx := context.Background()
+			ctx := t.Context()
 
 			if tt.setupClient != nil {
 				if err := store.CreateClient(ctx, tt.setupClient); err != nil {
@@ -706,43 +699,39 @@ func TestMemoryStore_DeleteClient(t *testing.T) {
 
 func TestMemoryStore_Client_Concurrent(t *testing.T) {
 	store := NewMemoryStore()
-	ctx := context.Background()
+	ctx := t.Context()
 
 	const numGoroutines = 50
 	var wg sync.WaitGroup
-	wg.Add(numGoroutines * 3)
 
 	// Concurrent creates
-	for i := range numGoroutines {
-		go func(index int) {
-			defer wg.Done()
+	for index := range numGoroutines {
+		wg.Go(func() {
 			client := &core.Client{
 				ID:     "concurrent_client_" + string(rune('A'+index)),
 				Secret: "secret_" + string(rune('A'+index)),
 			}
 			_ = store.CreateClient(ctx, client)
-		}(i)
+		})
 	}
 
 	// Concurrent reads
-	for i := range numGoroutines {
-		go func(index int) {
-			defer wg.Done()
+	for index := range numGoroutines {
+		wg.Go(func() {
 			clientID := "concurrent_client_" + string(rune('A'+index))
 			_, _ = store.GetClient(ctx, clientID)
-		}(i)
+		})
 	}
 
 	// Concurrent updates
-	for i := range numGoroutines {
-		go func(index int) {
-			defer wg.Done()
+	for index := range numGoroutines {
+		wg.Go(func() {
 			client := &core.Client{
 				ID:     "concurrent_client_" + string(rune('A'+index)),
 				Secret: "updated_secret_" + string(rune('A'+index)),
 			}
 			_ = store.UpdateClient(ctx, client)
-		}(i)
+		})
 	}
 
 	wg.Wait()
@@ -750,7 +739,7 @@ func TestMemoryStore_Client_Concurrent(t *testing.T) {
 
 func TestMemoryStore_GetClients(t *testing.T) {
 	store := NewMemoryStore()
-	ctx := context.Background()
+	ctx := t.Context()
 
 	// 1. Test with an empty store
 	clients, err := store.GetClients(ctx)
@@ -798,7 +787,7 @@ func TestMemoryStore_GetClients(t *testing.T) {
 
 func TestMemoryStore_GetClients_LargeNumber(t *testing.T) {
 	store := NewMemoryStore()
-	ctx := context.Background()
+	ctx := t.Context()
 	numClients := 150
 
 	// Create a large number of clients

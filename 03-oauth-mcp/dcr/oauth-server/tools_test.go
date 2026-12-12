@@ -1,7 +1,6 @@
 package main
 
 import (
-	"context"
 	"testing"
 
 	"github.com/modelcontextprotocol/go-sdk/auth"
@@ -24,7 +23,7 @@ func TestWhoAmIHandler(t *testing.T) {
 		},
 	}
 	req := &mcp.CallToolRequest{Extra: &mcp.RequestExtra{TokenInfo: info}}
-	_, out, err := whoAmIHandler(context.Background(), req, WhoAmIInput{})
+	_, out, err := whoAmIHandler(t.Context(), req, WhoAmIInput{})
 	if err != nil {
 		t.Fatalf("whoAmIHandler error: %v", err)
 	}
@@ -59,7 +58,7 @@ func TestWhoAmIHandlerEmptyExtras(t *testing.T) {
 		Extra:  map[string]any{},
 	}
 	req := &mcp.CallToolRequest{Extra: &mcp.RequestExtra{TokenInfo: info}}
-	_, out, err := whoAmIHandler(context.Background(), req, WhoAmIInput{})
+	_, out, err := whoAmIHandler(t.Context(), req, WhoAmIInput{})
 	if err != nil {
 		t.Fatalf("error: %v", err)
 	}
@@ -78,7 +77,7 @@ func TestShowAuthTokenHandler(t *testing.T) {
 		Extra:  map[string]any{"client_id": "client-abcdef"},
 	}
 	req := &mcp.CallToolRequest{Extra: &mcp.RequestExtra{TokenInfo: info}}
-	_, out, err := showAuthTokenHandler(context.Background(), req, ShowAuthTokenInput{})
+	_, out, err := showAuthTokenHandler(t.Context(), req, ShowAuthTokenInput{})
 	if err != nil {
 		t.Fatalf("error: %v", err)
 	}

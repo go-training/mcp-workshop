@@ -68,7 +68,7 @@ func setupRedisStore(t *testing.T) (*RedisStore, func()) {
 		}
 	}()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	// Start Redis container
 	redisAddr, err := setupRedisContainer(ctx)
@@ -116,7 +116,7 @@ func setupRedisStore(t *testing.T) (*RedisStore, func()) {
 // cleanupRedisKeys removes all test keys from Redis
 func cleanupRedisKeys(t *testing.T, store *RedisStore) {
 	t.Helper()
-	ctx := context.Background()
+	ctx := t.Context()
 
 	// Delete all auth codes
 	scanCmd := store.client.B().Scan().Cursor(0).Match(authCodePrefix + "*").Count(100).Build()
@@ -146,7 +146,7 @@ func TestRedisStore_SaveAuthorizationCode(t *testing.T) {
 	}
 	defer cleanup()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	tests := []struct {
 		name    string
@@ -206,7 +206,7 @@ func TestRedisStore_GetAuthorizationCode(t *testing.T) {
 	}
 	defer cleanup()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	// Setup test data
 	testCode := &core.AuthorizationCode{
@@ -273,7 +273,7 @@ func TestRedisStore_GetAuthorizationCode_Expired(t *testing.T) {
 	}
 	defer cleanup()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	// Create an expired code
 	expiredCode := &core.AuthorizationCode{
@@ -301,7 +301,7 @@ func TestRedisStore_DeleteAuthorizationCode(t *testing.T) {
 	}
 	defer cleanup()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	// Setup test data
 	testCode := &core.AuthorizationCode{
@@ -357,7 +357,7 @@ func TestRedisStore_CreateClient(t *testing.T) {
 	}
 	defer cleanup()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	tests := []struct {
 		name    string
@@ -417,7 +417,7 @@ func TestRedisStore_GetClient(t *testing.T) {
 	}
 	defer cleanup()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	// Setup test data
 	testClient := &core.Client{
@@ -485,7 +485,7 @@ func TestRedisStore_UpdateClient(t *testing.T) {
 	}
 	defer cleanup()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	// Setup test data
 	testClient := &core.Client{
@@ -583,7 +583,7 @@ func TestRedisStore_DeleteClient(t *testing.T) {
 	}
 	defer cleanup()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	// Setup test data
 	testClient := &core.Client{
@@ -637,7 +637,7 @@ func TestRedisStore_ClientLifecycle(t *testing.T) {
 	}
 	defer cleanup()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	// Create a client
 	client := &core.Client{
@@ -706,7 +706,7 @@ func TestRedisStore_AuthorizationCodeLifecycle(t *testing.T) {
 	}
 	defer cleanup()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	// Create an authorization code
 	code := &core.AuthorizationCode{
@@ -756,7 +756,7 @@ func TestRedisStore_GetAuthorizationCode_ClientSideCache(t *testing.T) {
 	}
 	defer cleanup()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	// Create an authorization code
 	code := &core.AuthorizationCode{
@@ -832,7 +832,7 @@ func TestRedisStore_GetClient_ClientSideCache(t *testing.T) {
 	}
 	defer cleanup()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	// Create a client
 	client := &core.Client{
@@ -914,7 +914,7 @@ func TestRedisStore_GetClient_CacheInvalidation(t *testing.T) {
 	}
 	defer cleanup()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	// Create a client
 	client := &core.Client{
@@ -975,7 +975,7 @@ func TestRedisStore_GetClients(t *testing.T) {
 	}
 	defer cleanup()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	// 1. Test with an empty store
 	clients, err := store.GetClients(ctx)
@@ -1028,7 +1028,7 @@ func TestRedisStore_GetClients_Pagination(t *testing.T) {
 	}
 	defer cleanup()
 
-	ctx := context.Background()
+	ctx := t.Context()
 	numClients := 150 // More than the SCAN COUNT of 100
 
 	// Create a large number of clients
