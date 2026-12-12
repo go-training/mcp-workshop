@@ -1,7 +1,6 @@
 package store
 
 import (
-	"context"
 	"testing"
 
 	"github.com/go-training/mcp-workshop/pkg/core"
@@ -174,7 +173,7 @@ func TestFactory_Create_Redis(t *testing.T) {
 		}
 	}()
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	// Setup Redis container using testcontainers
 	redisAddr, err := setupRedisContainer(ctx)

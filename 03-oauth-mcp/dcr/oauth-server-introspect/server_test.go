@@ -1,7 +1,6 @@
 package main
 
 import (
-	"context"
 	"encoding/json"
 	"errors"
 	"testing"
@@ -103,7 +102,7 @@ func TestIntrospectorCheckAudience(t *testing.T) {
 				expectedAudience:       tc.expectedAudience,
 				requireResourceBinding: tc.requireBinding,
 			}
-			err := ins.checkAudience(context.Background(), tc.aud)
+			err := ins.checkAudience(t.Context(), tc.aud)
 			if tc.wantErr {
 				if err == nil {
 					t.Fatal("expected error, got nil")

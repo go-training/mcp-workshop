@@ -61,7 +61,7 @@ type introspectionResponse struct {
 	Username string   `json:"username,omitempty"`
 	Sub      string   `json:"sub,omitempty"`
 	TokenTyp string   `json:"token_type,omitempty"`
-	Exp      int64    `json:"exp,omitempty"`
+	Exp      int64    `json:"exp,omitzero"`
 	Aud      audClaim `json:"aud,omitempty"`
 }
 

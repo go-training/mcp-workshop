@@ -1,7 +1,6 @@
 package main
 
 import (
-	"context"
 	"errors"
 	"strings"
 	"testing"
@@ -43,7 +42,7 @@ func TestCheckAudience(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			err := checkAudience(context.Background(), tc.expected, tc.got)
+			err := checkAudience(t.Context(), tc.expected, tc.got)
 			if tc.wantErr {
 				if err == nil {
 					t.Fatalf("expected error, got nil")
