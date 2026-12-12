@@ -1,6 +1,6 @@
 module github.com/go-training/mcp-workshop
 
-go 1.26.10
+go 1.26.12
 
 require (
 	github.com/appleboy/graceful v1.3.0

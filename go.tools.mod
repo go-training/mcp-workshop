@@ -1,6 +1,6 @@
 module github.com/go-training/mcp-workshop/tools
 
-go 1.26.10
+go 1.26.12
 
 tool (
 	github.com/golangci/golangci-lint/v2/cmd/golangci-lint
