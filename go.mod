@@ -8,7 +8,7 @@ require (
 	github.com/gin-gonic/gin v1.12.0
 	github.com/go-signet/sdk-go v1.2.0
 	github.com/google/uuid v1.6.0
-	github.com/mark3labs/mcp-go v1.9.0
+	github.com/mark3labs/mcp-go v1.10.0
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/redis/rueidis v1.0.80
 	github.com/testcontainers/testcontainers-go v0.45.0
